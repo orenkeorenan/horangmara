@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BottomNav from "../../components/BottomNav";
 import styles from "./page.module.css";
 
@@ -24,7 +24,7 @@ const products: Record<string, Product> = {
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const [id, setId] = useState("1");
   const [loaded, setLoaded] = useState(false);
-  if (!loaded) void params.then((value) => { setId(value.id); setLoaded(true); });
+  useEffect(() => { let active = true; params.then((value) => { if (active) { setId(value.id); setLoaded(true); } }); return () => { active = false; }; }, [params]);
   const product = products[id];
   const [stock, setStock] = useState<number | null>(null);
   const [minimum, setMinimum] = useState<number | null>(null);
