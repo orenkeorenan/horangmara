@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import BottomNav from "../../components/BottomNav";
 import styles from "./page.module.css";
@@ -74,5 +74,9 @@ function MessageContent() {
 }
 
 export default function OrderMessagePage() {
-  return <MessageContent />;
+  return (
+    <Suspense fallback={<main className={styles.messageApp}><p>발주 메시지를 불러오는 중입니다...</p></main>}>
+      <MessageContent />
+    </Suspense>
+  );
 }
