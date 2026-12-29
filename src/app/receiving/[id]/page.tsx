@@ -37,7 +37,7 @@ export default function ReceivingDetailPage({ params }: { params: Promise<{ id: 
   }, [params]);
 
   const shipment = shipments[id];
-  const values = useMemo(() => shipment?.items.map((item) => quantities[item.name] ?? item.received) ?? [], [shipment, quantities]);
+  const values = useMemo(() => shipment?.items.map((item) => quantities[item.name] ?? item.ordered) ?? [], [shipment, quantities]);
   const receivedTotal = values.reduce((sum, value) => sum + value, 0);
   const orderedTotal = shipment?.items.reduce((sum, item) => sum + item.ordered, 0) ?? 0;
   const remaining = Math.max(0, orderedTotal - receivedTotal);
@@ -61,13 +61,13 @@ export default function ReceivingDetailPage({ params }: { params: Promise<{ id: 
     </section>
 
     <div className={styles.sectionHeading}><h2>상품별 입고 수량</h2><span>{shipment.items.length}개 품목</span></div>
-    <p className={styles.helper}>실제로 도착한 수량을 확인해 입력해 주세요.</p>
+    <p className={styles.helper}>발주 수량이 전체 입고로 자동 설정됩니다. 누락된 수량만 − 버튼으로 줄여 주세요.</p>
     <section className={styles.itemList}>
       {shipment.items.map((item) => {
-        const value = quantities[item.name] ?? item.received;
+        const value = quantities[item.name] ?? item.ordered;
         const short = value < item.ordered;
         return <article className={styles.itemCard} key={item.name}>
-          <div className={styles.itemTop}><div><strong>{item.name}</strong><small>발주 {item.ordered}{item.unit}</small></div><span className={value === item.ordered ? styles.complete : value > 0 ? styles.partial : styles.notReceived}>{value === item.ordered ? "수량 일치" : value > 0 ? "일부 입고" : "미입고"}</span></div>
+          <div className={styles.itemTop}><div><strong>{item.name}</strong><small>발주 {item.ordered}{item.unit}</small></div><span className={value === item.ordered ? styles.complete : value > 0 ? styles.partial : styles.notReceived}>{value === item.ordered ? "전체 입고" : value > 0 ? "일부 입고" : "미입고"}</span></div>
           <div className={styles.quantityLine}><span>실제 입고 수량</span><div className={styles.quantityControl}><button type="button" onClick={() => setQuantity(item.name, value - 1, item.ordered)} aria-label={item.name+" 수량 감소"}>−</button><input type="number" min="0" max={item.ordered} value={value} onChange={(event) => setQuantity(item.name, Number(event.target.value), item.ordered)} aria-label={item.name+" 실제 입고 수량"} /><button type="button" onClick={() => setQuantity(item.name, value + 1, item.ordered)} aria-label={item.name+" 수량 증가"}>＋</button></div><span className={styles.unit}>{item.unit}</span></div>
           {short && <small className={styles.remainingText}>미입고 {Math.max(0, item.ordered - value)}{item.unit}</small>}
         </article>;
@@ -75,7 +75,7 @@ export default function ReceivingDetailPage({ params }: { params: Promise<{ id: 
     </section>
 
     <section className={styles.noteCard}><label htmlFor="receiving-note">입고 메모 <span>선택</span></label><textarea id="receiving-note" rows={3} value={notes} onChange={(event) => { setNotes(event.target.value); setConfirmed(false); }} placeholder="누락, 파손, 신선도 등 특이사항을 입력하세요." /><small>수량 차이나 상품 상태를 기록해 두세요.</small></section>
-    <section className={styles.confirmSummary}><div><span>입고 처리 후 남은 수량</span><strong>{remaining}개</strong></div><p>{remaining > 0 ? "미입고 수량은 추후 추가 입고로 확인할 수 있습니다." : "발주 수량이 모두 확인되었습니다."}</p></section>
+    <section className={styles.confirmSummary}><div><span>미입고 수량</span><strong>{remaining}개</strong></div><p>{remaining > 0 ? "누락된 수량만큼 실제 입고 수량을 줄여 주세요." : "발주 수량이 모두 확인되었습니다."}</p></section>
     {confirmed && <div className={styles.success}>✓ 입고 확인 내용이 화면에 반영되었습니다. 실제 재고 저장은 데이터베이스 연동 후 적용됩니다.</div>}
     <button type="button" className={styles.confirmButton} onClick={confirm} disabled={receivedTotal === 0}>입고 확인 완료</button>
     <p className={styles.disclaimer}>※ 현재는 화면 동작 확인용입니다. 입고 확정과 재고 자동 반영은 백엔드 연결 단계에서 구현합니다.</p>
