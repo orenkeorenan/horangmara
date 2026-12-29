@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import BottomNav from "../components/BottomNav";
 import styles from "./page.module.css";
 
@@ -43,7 +44,7 @@ export default function InventoryPage() {
   }), [products, category, query]);
 
   const urgentCount = products.filter((product) => product.stock <= product.minimum).length;
-  const addProduct = (event: React.FormEvent<HTMLFormElement>) => {
+  const addProduct = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!newName.trim()) return;
     const product: Product = { id: Date.now(), name: newName.trim(), category: newCategory, stock: Math.max(0, Number(newStock) || 0), unit: newUnit, minimum: 3, image: "📦" };
