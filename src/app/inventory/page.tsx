@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import BottomNav from "../components/BottomNav";
@@ -89,7 +90,7 @@ export default function InventoryPage() {
       <div className={styles.productList}>
         {filtered.map((product) => {
           const isLow = product.stock <= product.minimum;
-          return <button type="button" className={styles.productRow} key={product.id} onClick={() => setSelected(product)}>
+          return <Link href={"/inventory/" + product.id} className={styles.productRow} key={product.id}>
             <span className={styles.productImage}>{product.image}</span>
             <span className={styles.productDetails}>
               <strong>{product.name} <span className={styles.infoMark}>ⓘ</span></strong>
@@ -100,7 +101,7 @@ export default function InventoryPage() {
               <small className={isLow ? styles.lowStock : styles.normalStock}>{isLow ? (product.stock <= Math.floor(product.minimum / 2) ? "긴급" : "발주 필요") : "정상"}</small>
             </span>
             <span className={styles.rowArrow}><Chevron /></span>
-          </button>;
+          </Link>;
         })}
         {filtered.length === 0 && <div className={styles.emptyState}><span>🔎</span><strong>검색 결과가 없습니다.</strong><small>상품명이나 카테고리를 다시 확인해 주세요.</small></div>}
       </div>
@@ -108,18 +109,6 @@ export default function InventoryPage() {
 
     <button className={styles.addFab} type="button" onClick={() => setIsAddOpen(true)}><span>＋</span>상품 추가</button>
     <BottomNav active="재고" />
-
-    {selected && <div className={styles.modalBackdrop} onClick={() => setSelected(null)}>
-      <section className={styles.detailSheet} role="dialog" aria-modal="true" aria-labelledby="detail-title" onClick={(event) => event.stopPropagation()}>
-        <div className={styles.sheetHandle} />
-        <button className={styles.closeButton} onClick={() => setSelected(null)} aria-label="닫기">×</button>
-        <div className={styles.detailProductImage}>{selected.image}</div>
-        <h2 id="detail-title">{selected.name}</h2>
-        <p>{selected.category} · 최소 재고 {selected.minimum}{selected.unit}</p>
-        <div className={styles.detailStock}><span>현재 재고</span><strong>{selected.stock}{selected.unit}</strong></div>
-        <button className={styles.primaryButton} onClick={() => setSelected(null)}>확인</button>
-      </section>
-    </div>}
 
     {isAddOpen && <div className={styles.modalBackdrop} onClick={() => setIsAddOpen(false)}>
       <section className={styles.addSheet} role="dialog" aria-modal="true" aria-labelledby="add-title" onClick={(event) => event.stopPropagation()}>
